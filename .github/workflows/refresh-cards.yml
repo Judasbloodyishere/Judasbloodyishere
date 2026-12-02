@@ -1,0 +1,53 @@
+name: Refresh profile cards
+
+on:
+  schedule:
+    # Daily at 04:17 UTC. The cards carry their own last-updated date.
+    - cron: "17 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-cards
+  cancel-in-progress: true
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the profile repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install the renderer's dependencies
+        run: pip install -r requirements.txt
+
+      - name: Refresh contribution data
+        env:
+          # A personal token with read:user also includes private contributions.
+          # The public calendar is used automatically when no token is available.
+          GH_TOKEN: ${{ secrets.GH_PAT || secrets.GITHUB_TOKEN }}
+          GITHUB_USERNAME: Judasbloodyishere
+        run: python scripts/fetch_contributions.py
+
+      - name: Render the cards
+        run: python scripts/render_cards.py
+
+      - name: Commit refreshed cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add cards data/contributions.json
+          if git diff --cached --quiet; then
+            echo "Cards are already current."
+          else
+            git commit -m "chore: refresh profile cards"
+            git push
+          fi

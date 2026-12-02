@@ -1,0 +1,77 @@
+{
+  "name": "Oussama Boutaounte",
+  "initials": "OB",
+  "handle": "Judasbloodyishere",
+  "role": "Networks, Cloud & Cybersecurity Student",
+  "tagline": "Turning messy infrastructure into something calm, documented and secure.",
+  "location": "Marrakech, Morocco",
+  "school": "EST Kelaâ des Sraghna · Cadi Ayyad University",
+  "links": {
+    "github": "https://github.com/Judasbloodyishere",
+    "projects": "https://github.com/Judasbloodyishere?tab=repositories",
+    "site": "https://judasbloodyishere.github.io/door-portfolio/",
+    "email": "https://github.com/Judasbloodyishere"
+  },
+  "tiles": [
+    {
+      "file": "tile-github.svg",
+      "eyebrow": "THE ARCHIVE",
+      "title": "GitHub",
+      "line": "Code, lab work and the things I break on purpose.",
+      "meta": "2 PUBLIC REPOS",
+      "href": "https://github.com/Judasbloodyishere",
+      "icon": "branch",
+      "accent": "mustard"
+    },
+    {
+      "file": "tile-securenet.svg",
+      "eyebrow": "THE WORKSHOP",
+      "title": "SecureNet",
+      "line": "A live network monitor with CVE detection and anomaly scoring.",
+      "meta": "PYTHON · FASTAPI · REACT",
+      "href": "https://github.com/Judasbloodyishere/securenet-monitor",
+      "icon": "shield",
+      "accent": "red"
+    },
+    {
+      "file": "tile-portfolio.svg",
+      "eyebrow": "THE DOOR",
+      "title": "Portfolio",
+      "line": "A hand-drawn corridor where every door opens a room.",
+      "meta": "REACT · THREE.JS · PAPER",
+      "href": "https://judasbloodyishere.github.io/door-portfolio/",
+      "icon": "door",
+      "accent": "blue"
+    }
+  ],
+  "featured": [
+    {
+      "file": "repo-securenet.svg",
+      "name": "securenet-monitor",
+      "title": "SecureNet Monitor",
+      "description": "Network monitoring and vulnerability scanning with a live SOC dashboard, CVE detection, scheduled scans and ML-based anomaly scoring.",
+      "href": "https://github.com/Judasbloodyishere/securenet-monitor",
+      "language": "Python",
+      "language_percent": 62,
+      "stack": ["FastAPI", "React", "PostgreSQL", "Docker"],
+      "stars": 2,
+      "status": "PUBLIC",
+      "motif": "shield",
+      "accent": "red"
+    },
+    {
+      "file": "repo-profile.svg",
+      "name": "Judasbloodyishere",
+      "title": "Profile, drawn by hand",
+      "description": "The small Python renderer behind this page: paper textures, subset fonts, staggered CSS motion and a daily data refresh.",
+      "href": "https://github.com/Judasbloodyishere/Judasbloodyishere",
+      "language": "Python",
+      "language_percent": 100,
+      "stack": ["Python", "SVG", "GitHub Actions"],
+      "stars": 0,
+      "status": "THIS REPO",
+      "motif": "cards",
+      "accent": "mustard"
+    }
+  ]
+}
