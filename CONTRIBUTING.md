@@ -22,7 +22,8 @@ python -m http.server 8000
 STATIC=1 python scripts/render_cards.py
 ```
 
-This omits every keyframe and writes the finished frame to `cards/` and
+This omits every keyframe, along with the motion-only marks (`.sheen`, `.scan`,
+`.trace`, `.caret`), and writes the finished frame to `cards/` and
 `cards/preview.html`. Screenshot it, then rerun without `STATIC` before pushing
 so the committed cards animate again.
 
@@ -62,8 +63,8 @@ if private contributions should be counted.
     or a client-side navigation still shows movement instead of a frozen frame.
 - Animation rules are not gated behind `prefers-reduced-motion: no-preference`.
   The reduce block sets `animation: none !important` on everything and hides the
-  motion-only marks (`.scan`, `.trace`, `.caret`), so reduced-motion visitors get
-  a clean finished frame.
+  motion-only marks (`.sheen`, `.scan`, `.trace`, `.caret`), so reduced-motion
+  visitors get a clean finished frame.
 - Card delays start at the hero and step down through tiles, chart, repos and
   graph. Within a card, elements use `--i` offsets; ambient loops use negative
   `--i` values so neighbouring cards are out of phase.
