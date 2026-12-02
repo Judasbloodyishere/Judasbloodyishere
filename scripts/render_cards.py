@@ -327,6 +327,12 @@ def card_defs(w: int, h: int) -> str:
         <stop offset="0.58" stop-color="{PAPER}" stop-opacity="0"/>
         <stop offset="1" stop-color="{PAPER}" stop-opacity="0.58"/>
       </linearGradient>
+      <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="0">
+        <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+        <stop offset="0.5" stop-color="#fff" stop-opacity="0.62"/>
+        <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+      </linearGradient>
+      <clipPath id="sheetClip"><rect x="9" y="9" width="{w - 18}" height="{h - 18}" rx="13"/></clipPath>
       {hatch_patterns()}
     </defs>
     """
@@ -345,7 +351,8 @@ def paper_sheet(w: int, h: int, seed: int, frame: tuple[float, float, float, flo
         f'<rect x="8" y="8" width="{w - 16}" height="{h - 16}" rx="14" fill="{PAPER_LIGHT}"/>'
         f'<rect x="9" y="9" width="{w - 18}" height="{h - 18}" rx="13" fill="{PAPER}"/>'
         f'<rect x="9" y="9" width="{w - 18}" height="{h - 18}" rx="13" fill="url(#grain)" style="mix-blend-mode:multiply" opacity="0.75"/>'
-        f"{creases}"
+        + ("" if STATIC else f'<g clip-path="url(#sheetClip)"><rect class="sheen" x="{-w}" y="9" width="{2 * w}" height="{h - 18}" fill="url(#sheen)" opacity="0.46" style="mix-blend-mode:soft-light;transform:translateX(25%)"/></g>')
+        + f"{creases}"
         f"{sketch_rect(fx, fy, fw, fh, seed, INK, 1.35, 0.74)}"
     )
 
@@ -404,7 +411,6 @@ def font_css() -> str:
 
 def card_css(delay: int) -> str:
     motion = "" if STATIC else f"""
-@media (prefers-reduced-motion: no-preference) {{
   .fade {{ animation: card-fade .62s ease-out both; animation-delay: calc({delay}ms + var(--i, 0ms)); }}
   .rise {{ animation: card-rise .72s cubic-bezier(.2,.72,.2,1) both; animation-delay: calc({delay}ms + var(--i, 0ms)); }}
   .slide {{ animation: card-slide .72s cubic-bezier(.2,.72,.2,1) both; animation-delay: calc({delay}ms + var(--i, 0ms)); }}
@@ -415,9 +421,21 @@ def card_css(delay: int) -> str:
   .cellfade {{ animation: card-fade .45s ease-out both; animation-delay: calc({delay}ms + var(--i, 0ms)); }}
   .drift {{ animation: card-drift 8s ease-in-out infinite alternate; }}
   .blink {{ animation: card-blink 3.2s steps(1) infinite; }}
-}}
+  /* Ambient loops: the entrance above only plays once, so cached images or
+     client-side navigation would otherwise show a frozen final frame. */
+  .sheen {{ animation: card-sheen 18s ease-in-out infinite alternate; }}
+  .bob {{ animation: card-bob 5.4s ease-in-out infinite; animation-delay: var(--i, 0ms); }}
+  .sway {{ transform-box: fill-box; transform-origin: center; animation: card-sway 8.4s ease-in-out infinite alternate; animation-delay: var(--i, 0ms); }}
+  .nudge {{ animation: card-nudge 5.8s ease-in-out infinite; animation-delay: var(--i, 0ms); }}
+  .pulse {{ animation: card-pulse 4.2s ease-in-out infinite; animation-delay: var(--i, 0ms); }}
+  .ping {{ transform-box: fill-box; transform-origin: center; animation: card-ping 2.8s ease-out infinite; }}
+  .caret {{ animation: card-caret 1.5s steps(1) infinite; }}
+  .scan {{ animation: card-scan 9s linear infinite; }}
+  .trace {{ animation: card-trace 6.5s linear infinite; }}
+  .photo {{ transform-box: fill-box; transform-origin: center; animation: card-photo 18s ease-in-out infinite alternate; }}
 @media (prefers-reduced-motion: reduce) {{
   *, *::before, *::after {{ animation: none !important; transition: none !important; }}
+  .scan, .trace, .caret, .sheen {{ display: none !important; }}
 }}
 @keyframes card-fade {{ from {{ opacity: 0; }} to {{ opacity: 1; }} }}
 @keyframes card-rise {{ from {{ opacity: 0; transform: translateY(11px); }} to {{ opacity: 1; transform: translateY(0); }} }}
@@ -428,6 +446,16 @@ def card_css(delay: int) -> str:
 @keyframes card-draw {{ from {{ stroke-dashoffset: 1; }} to {{ stroke-dashoffset: 0; }} }}
 @keyframes card-drift {{ from {{ transform: translate(0,0); }} to {{ transform: translate(3px,-4px); }} }}
 @keyframes card-blink {{ 0%, 74%, 100% {{ opacity: .25; }} 75%, 93% {{ opacity: 1; }} }}
+@keyframes card-sheen {{ from {{ transform: translateX(-22%); }} to {{ transform: translateX(72%); }} }}
+@keyframes card-bob {{ 0%, 100% {{ transform: translateY(0); }} 50% {{ transform: translateY(-6px); }} }}
+@keyframes card-sway {{ from {{ transform: rotate(-0.8deg); }} to {{ transform: rotate(0.8deg); }} }}
+@keyframes card-nudge {{ 0%, 100% {{ transform: translateX(0); }} 50% {{ transform: translateX(10px); }} }}
+@keyframes card-pulse {{ 0%, 100% {{ opacity: .38; }} 50% {{ opacity: 1; }} }}
+@keyframes card-ping {{ 0% {{ transform: scale(.72); opacity: .15; }} 70% {{ transform: scale(1.18); opacity: .95; }} 100% {{ transform: scale(1.28); opacity: 0; }} }}
+@keyframes card-caret {{ 0%, 48% {{ opacity: 1; }} 49%, 100% {{ opacity: .06; }} }}
+@keyframes card-scan {{ from {{ transform: translateX(-220px); }} to {{ transform: translateX(1250px); }} }}
+@keyframes card-trace {{ from {{ stroke-dashoffset: 1; }} to {{ stroke-dashoffset: 0; }} }}
+@keyframes card-photo {{ from {{ transform: scale(1); }} to {{ transform: scale(1.055); }} }}
 """
     return f"""
 :root {{ --paper:{PAPER}; --ink:{INK}; --brand:{BRAND}; }}
@@ -534,15 +562,24 @@ def render_hero() -> str:
     parts.append(text(56, 175, full_name, name_size, "display", INK, 900, letter_spacing=0.3, cls="rise", style="--i:90ms"))
     underline_w = min(measure(full_name, "display", name_size, 900) + 12, 780)
     underline_y = 200
+    underline_d = rough_line(58, underline_y, 58 + underline_w, underline_y - 3, 71, 1.8, 2)
     parts.append(
         f'<g class="draw" stroke="{MUSTARD}" stroke-width="2.3" stroke-linecap="round" fill="none" opacity=".9">'
-        f'<path d="{rough_line(58, underline_y, 58 + underline_w, underline_y - 3, 71, 1.8, 2)}" pathLength="1" style="--i:390ms"/>'
+        f'<path d="{underline_d}" pathLength="1" style="--i:390ms"/>'
         f"</g>"
     )
+    if not STATIC:
+        parts.append(
+            f'<path d="{underline_d}" pathLength="1" stroke="{MUSTARD}" stroke-width="2.9" stroke-linecap="round" '
+            f'fill="none" stroke-dasharray="0.09 0.91" class="trace" opacity=".85"/>'
+        )
     parts.append(f'<path d="{rough_line(58 + underline_w + 5, underline_y - 3, 58 + underline_w + 18, underline_y - 6, 72, 0.3, 0.2)}" stroke="{RED}" stroke-width="2.2" stroke-linecap="round" fill="none"/>')
 
     parts.append(text(56, 240, PROFILE["role"], 24.5, "ui", GRAPHITE, 400, cls="slide", style="--i:440ms"))
     parts.append(text(56, 284, PROFILE["tagline"], 27, "hand", INK_ACCENT["wood"], 600, cls="slide", style="--i:520ms"))
+    tagline_w = measure(PROFILE["tagline"], "hand", 27, 600)
+    if not STATIC:
+        parts.append(f'<rect x="{56 + tagline_w + 6:.1f}" y="263" width="2.6" height="21" rx="1.2" fill="{INK}" class="caret"/>')
 
     tag_y = 326
     tag_x = 56
@@ -551,11 +588,11 @@ def render_hero() -> str:
         parts.append(text(tag_x, tag_y, label, 9.4, "mono", "#68645d", 500, letter_spacing=1.25, cls="fade", style=f"--i:{620 + index * 55}ms"))
         tag_x += measure(label, "mono", 9.4, 500) + 25
         if index < 2:
-            parts.append(f'<circle cx="{tag_x - 11:.1f}" cy="{tag_y - 3.2:.1f}" r="1.5" fill="{MUSTARD}"/>')
+            parts.append(f'<circle cx="{tag_x - 11:.1f}" cy="{tag_y - 3.2:.1f}" r="1.5" fill="{MUSTARD}" class="pulse" style="--i:-{400 + index * 900}ms"/>')
     parts.append(text(56, 350, PROFILE["school"], 9.2, "mono", "#7b766d", 400, letter_spacing=0.55, cls="fade", style="--i:780ms"))
 
-    network(716, 338, 0.8, INK_ACCENT["blue"])
-    wifi(815, 334, 1.05, INK_ACCENT["blue"])
+    parts.append(f'<g class="bob" style="--i:-1.1s">{network(716, 338, 0.8, INK_ACCENT["blue"])}</g>')
+    parts.append(f'<g class="bob" style="--i:-3.4s">{wifi(815, 334, 1.05, INK_ACCENT["blue"])}</g>')
 
     # Portrait / door fallback.
     px, py, pw, ph = 936, 76, 178, 264
@@ -567,7 +604,7 @@ def render_hero() -> str:
         parts.append(
             f'<defs><clipPath id="portraitClip"><path d="{arch_path(px, py, pw, ph)}"/></clipPath></defs>'
             f'<g clip-path="url(#portraitClip)">'
-            f'<image href="data:image/jpeg;base64,{b64}" x="{px}" y="{py}" width="{pw}" height="{ph}" preserveAspectRatio="xMidYMid slice"/>'
+            f'<image href="data:image/jpeg;base64,{b64}" x="{px}" y="{py}" width="{pw}" height="{ph}" preserveAspectRatio="xMidYMid slice" class="photo"/>'
             f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="url(#photoWash)"/>'
             f'<rect x="{px}" y="{py}" width="{pw}" height="{ph}" fill="url(#grain)" style="mix-blend-mode:multiply" opacity="0.35"/>'
             "</g>"
@@ -587,8 +624,8 @@ def render_hero() -> str:
         "</g>"
     )
     parts.append("</g>")
-    parts.append(tape(px - 32, py - 10, 62, 18, -8, 44))
-    parts.append(tape(px + pw - 30, py - 8, 58, 17, 6, 45, "#e9e2cf"))
+    parts.append(f'<g class="sway" style="--i:-1.6s">{tape(px - 32, py - 10, 62, 18, -8, 44)}</g>')
+    parts.append(f'<g class="sway" style="--i:-4.2s">{tape(px + pw - 30, py - 8, 58, 17, 6, 45, "#e9e2cf")}</g>')
     parts.append(stamp(px + pw - 64, py + ph - 18, 74, "HELLO", INK_ACCENT["red"], 46, -7))
     parts.append(
         text(px + pw / 2, py + ph + 22, "PORTRAIT / OPTIONAL", 7.6, "mono", "#847f76", 500, "middle", 1.25, cls="fade", style="--i:850ms")
@@ -596,7 +633,7 @@ def render_hero() -> str:
 
     # A small marginal note and a drawn arrow.
     parts.append(text(782, 112, "open the door", 21, "hand", "#716c63", 600, "middle", 0, cls="fade", style="--i:700ms"))
-    parts.append(arrow(804, 122, 890, 146, 91, INK_ACCENT["wood"], 1.1, "fade"))
+    parts.append(arrow(804, 122, 890, 146, 91, INK_ACCENT["wood"], 1.1, "fade nudge"))
     return svg_doc(
         w,
         h,
@@ -616,7 +653,7 @@ def render_tile(tile: dict, index: int, delay: int) -> str:
     parts = [paper_sheet(w, h, 200 + index, (18, 16, 364, 228))]
     parts.append(text(36, 47, f"0{index + 1} / {tile['eyebrow']}", 8.1, "mono", ink, 500, letter_spacing=1.15, cls="fade", style="--i:30ms"))
     parts.append(text(360, 89, f"0{index + 1}", 54, "display", PAPER_DEEP, 900, "end", 0, 0.9, "fade", "--i:80ms"))
-    parts.append(motif(tile["icon"], 326, 38, 0.92, ink))
+    parts.append(f'<g class="bob" style="--i:-{500 + index * 700}ms">{motif(tile["icon"], 326, 38, 0.92, ink)}</g>')
     title_size = fit_size(tile["title"], "display", 268, 33, 24)
     parts.append(text(36, 102, tile["title"], title_size, "display", INK, 900, cls="rise", style="--i:90ms"))
     parts.append(
@@ -633,8 +670,8 @@ def render_tile(tile: dict, index: int, delay: int) -> str:
 
     parts.append(text(36, 207, tile["meta"], 8.0, "mono", "#736e65", 500, letter_spacing=0.9, cls="fade", style="--i:390ms"))
     parts.append(text(306, 228, "OPEN", 8.2, "mono", ink, 500, letter_spacing=1.2, cls="fade", style="--i:430ms"))
-    parts.append(arrow(338, 225, 364, 225, 220 + index, ink, 1.25, "fade"))
-    parts.append(f'<circle cx="344" cy="47" r="3.1" fill="{color}" opacity=".9"/>')
+    parts.append(arrow(338, 225, 364, 225, 220 + index, ink, 1.25, "fade nudge"))
+    parts.append(f'<circle cx="344" cy="47" r="3.1" fill="{color}" opacity=".9" class="pulse" style="--i:-{200 + index * 800}ms"/>')
     return svg_doc(
         w,
         h,
@@ -750,7 +787,7 @@ def render_chart() -> str:
             )
         )
         if active_month:
-            parts.append(f'<circle cx="{x + bar_w / 2:.1f}" cy="{380:.1f}" r="1.7" fill="{RED}"/>')
+            parts.append(f'<circle cx="{x + bar_w / 2:.1f}" cy="{380:.1f}" r="1.7" fill="{RED}" class="pulse" style="--i:-1s"/>')
 
     parts.append(text(1118, 402, "INK / PAPER / QUIET PERSISTENCE", 7.5, "mono", "#8a847a", 500, "end", 1.15, cls="fade", style="--i:820ms"))
     return svg_doc(
@@ -773,7 +810,7 @@ def render_repo(repo: dict, index: int) -> str:
     parts = [paper_sheet(w, h, 500 + index, (24, 20, 1132, 208))]
     parts.append(text(56, 52, f"FEATURED REPOSITORY / 0{index + 1}", 8.8, "mono", ink, 500, letter_spacing=1.5, cls="fade", style="--i:30ms"))
     parts.append(text(56, 198, f"0{index + 1}", 86, "display", PAPER_DEEP, 900, "start", 0, 0.95, "fade", "--i:70ms"))
-    parts.append(motif(repo["motif"], 206, 79, 1.55, ink))
+    parts.append(f'<g class="bob" style="--i:-{900 + index * 800}ms">{motif(repo["motif"], 206, 79, 1.55, ink)}</g>')
     parts.append(
         f'<g class="draw" fill="none" stroke="{INK}" stroke-width="1.2" stroke-linecap="round" opacity=".35">'
         f'<path d="{rough_line(296, 48, 294, 202, 510 + index, 1.1, 2)}" pathLength="1" style="--i:220ms"/>'
@@ -817,8 +854,8 @@ def render_repo(repo: dict, index: int) -> str:
         "</g>"
     )
     parts.append(text(932, 209, "VIEW REPOSITORY", 8.2, "mono", ink, 500, letter_spacing=1.1, cls="fade", style="--i:590ms"))
-    parts.append(arrow(1044, 206, 1122, 206, 550 + index, ink, 1.35, "fade"))
-    parts.append(f'<circle cx="1118" cy="209" r="3" fill="{color}" opacity=".9"/>')
+    parts.append(arrow(1044, 206, 1122, 206, 550 + index, ink, 1.35, "fade nudge"))
+    parts.append(f'<circle cx="1118" cy="209" r="3" fill="{color}" opacity=".9" class="pulse" style="--i:-{600 + index * 900}ms"/>')
     return svg_doc(
         w,
         h,
@@ -911,6 +948,20 @@ def render_graph() -> str:
             if actual.weekday() == 6 and actual == date:
                 month_labels.setdefault(date.month, (week_index, date))
 
+    # A slow ink scan: keeps the card alive after the one-shot entrance.
+    if not STATIC:
+        parts.append(
+            "<defs><linearGradient id=\"scanGrad\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">"
+            f'<stop offset="0" stop-color="{BRAND_DARK}" stop-opacity="0"/>'
+            f'<stop offset="0.5" stop-color="{BRAND_DARK}" stop-opacity="0.22"/>'
+            f'<stop offset="1" stop-color="{BRAND_DARK}" stop-opacity="0"/>'
+            "</linearGradient>"
+            '<clipPath id="graphClip"><rect x="86" y="162" width="1016" height="138" rx="4"/></clipPath></defs>'
+            '<g clip-path="url(#graphClip)">'
+            '<rect class="scan" x="0" y="162" width="190" height="138" fill="url(#scanGrad)"/>'
+            "</g>"
+        )
+
     for month, (week_index, date) in sorted(month_labels.items(), key=lambda item: item[1][0]):
         x = left + week_index * step
         parts.append(text(x, 156, date.strftime("%b").upper(), 8.2, "mono", "#6f6a61", 500, letter_spacing=0.45))
@@ -928,8 +979,8 @@ def render_graph() -> str:
             cx = left + week_index * step + cell / 2
             cy = top + day_index * step + cell / 2
             parts.append(
-                f'<g class="draw" fill="none" stroke="{INK_ACCENT["red"]}" stroke-width="1.35" stroke-linecap="round" opacity=".9">'
-                f'<circle cx="{cx}" cy="{cy}" r="10.5" pathLength="1" style="--i:1550ms"/>'
+                f'<g class="ping" fill="none" stroke="{INK_ACCENT["red"]}" stroke-width="1.35" stroke-linecap="round" opacity=".9" style="animation-delay:-1.2s">'
+                f'<circle cx="{cx}" cy="{cy}" r="10.5" pathLength="1"/>'
                 f"</g>"
             )
             label_x = cx - 4 if cx > w - 120 else cx + 14

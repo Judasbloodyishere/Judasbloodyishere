@@ -54,11 +54,19 @@ if private contributions should be counted.
 
 - All motion is CSS inside the SVG's inline `<style>` block.
 - No scripts and no external requests; the cards stay safe inside `<img>`.
-- Every animation is wrapped in `@media (prefers-reduced-motion: no-preference)`.
-- The reduce block sets `animation: none !important` on everything, so the final
-  frame is what a reduced-motion visitor sees.
+- Two layers of motion:
+  - a one-shot, staggered entrance (`.rise`, `.fade`, `.draw`, ...) when an SVG
+    is first decoded;
+  - slow ambient loops (`.sheen`, `.bob`, `.sway`, `.nudge`, `.pulse`, `.ping`,
+    `.trace`, `.scan`, `.caret`, `.photo`) that run forever, so a cached image
+    or a client-side navigation still shows movement instead of a frozen frame.
+- Animation rules are not gated behind `prefers-reduced-motion: no-preference`.
+  The reduce block sets `animation: none !important` on everything and hides the
+  motion-only marks (`.scan`, `.trace`, `.caret`), so reduced-motion visitors get
+  a clean finished frame.
 - Card delays start at the hero and step down through tiles, chart, repos and
-  graph. Within a card, elements use `--i` offsets.
+  graph. Within a card, elements use `--i` offsets; ambient loops use negative
+  `--i` values so neighbouring cards are out of phase.
 
 ## Editing safely
 
