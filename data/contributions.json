@@ -1,19 +1,19 @@
 {
   "username": "Judasbloodyishere",
-  "generated_at": "2026-12-29T12:30:44+00:00",
+  "generated_at": "2026-12-30T11:52:03+00:00",
   "range": {
-    "from": "2025-12-30",
-    "to": "2026-12-29"
+    "from": "2025-12-31",
+    "to": "2026-12-30"
   },
-  "total": 5,
-  "active_days": 2,
-  "max_day": 4,
+  "total": 11,
+  "active_days": 3,
+  "max_day": 6,
   "streak": {
-    "current": 0,
+    "current": 1,
     "longest": 1,
     "current_range": [
-      null,
-      null
+      "2026-12-29",
+      "2026-12-29"
     ],
     "longest_range": [
       "2026-06-19",
@@ -21,8 +21,8 @@
     ]
   },
   "busiest": {
-    "date": "2026-12-02",
-    "count": 4
+    "date": "2026-12-29",
+    "count": 6
   },
   "months": [
     {
@@ -75,14 +75,10 @@
     },
     {
       "month": "2026-12",
-      "count": 4
+      "count": 10
     }
   ],
   "days": [
-    {
-      "date": "2025-12-30",
-      "count": 0
-    },
     {
       "date": "2025-12-31",
       "count": 0
@@ -1537,6 +1533,10 @@
     },
     {
       "date": "2026-12-29",
+      "count": 6
+    },
+    {
+      "date": "2026-12-30",
       "count": 0
     }
   ]
