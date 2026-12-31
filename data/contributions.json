@@ -1,19 +1,19 @@
 {
   "username": "Judasbloodyishere",
-  "generated_at": "2026-12-30T11:52:03+00:00",
+  "generated_at": "2026-12-31T12:17:58+00:00",
   "range": {
-    "from": "2025-12-31",
-    "to": "2026-12-30"
+    "from": "2026-01-01",
+    "to": "2026-12-31"
   },
   "total": 11,
   "active_days": 3,
   "max_day": 6,
   "streak": {
-    "current": 1,
+    "current": 0,
     "longest": 1,
     "current_range": [
-      "2026-12-29",
-      "2026-12-29"
+      null,
+      null
     ],
     "longest_range": [
       "2026-06-19",
@@ -25,10 +25,6 @@
     "count": 6
   },
   "months": [
-    {
-      "month": "2025-12",
-      "count": 0
-    },
     {
       "month": "2026-01",
       "count": 0
@@ -79,10 +75,6 @@
     }
   ],
   "days": [
-    {
-      "date": "2025-12-31",
-      "count": 0
-    },
     {
       "date": "2026-01-01",
       "count": 0
@@ -1537,6 +1529,10 @@
     },
     {
       "date": "2026-12-30",
+      "count": 0
+    },
+    {
+      "date": "2026-12-31",
       "count": 0
     }
   ]
